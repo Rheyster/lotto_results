@@ -1,0 +1,53 @@
+name: Update PCSO results
+
+on:
+  schedule:
+    # PCSO draws at 9 PM PHT (13:00 UTC) and posts results afterwards.
+    - cron: '30 14 * * *'   # 10:30 PM PHT
+    - cron: '30 16 * * *'   # 12:30 AM PHT (retry if the site was late)
+    - cron: '0 1 * * *'     # 9:00 AM PHT (final catch-up)
+  workflow_dispatch:
+    inputs:
+      since:
+        description: 'Backfill from this date (YYYY-MM-DD). Leave empty for the last 10 days.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-results
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Fetch results from pcso.gov.ph
+        env:
+          SINCE: ${{ inputs.since }}
+        run: |
+          if [ -n "$SINCE" ]; then
+            python scripts/update_results.py --since "$SINCE"
+          else
+            python scripts/update_results.py
+          fi
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/api/v1
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+          else
+            git commit -m "Update PCSO results $(date -u +%F)"
+            git push
+          fi

@@ -1,5 +1,0 @@
-PCSOLotto-Webscraper==0.0.23
-beautifulsoup4
-requests
-prettytable
-pytz

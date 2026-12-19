@@ -18,6 +18,11 @@ from pathlib import Path
 import requests
 from PCSOLotto import PCSOLotto
 
+try:  # makes HTTP requests look like real Chrome (Akamai blocks plain python-requests)
+    from curl_cffi import requests as cffi_requests
+except ImportError:  # pragma: no cover
+    cffi_requests = None
+
 PCSO_URL = "https://www.pcso.gov.ph/SearchLottoResult.aspx"
 UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -84,10 +89,38 @@ def normalise(raw: dict) -> list:
     return rows
 
 
+class ChromeHTTP:
+    """Tiny requests-like get/post that behaves like Chrome at the TLS level."""
+
+    def __init__(self):
+        self.session = cffi_requests.Session(impersonate="chrome")
+
+    def get(self, url, headers=None, **kw):
+        return self.session.get(url, timeout=60, **kw)
+
+    def post(self, url=None, data=None, headers=None, **kw):
+        return self.session.post(url, data=data, timeout=60, **kw)
+
+
+HTTP = None
+
+
+def setup_http():
+    """Use Chrome impersonation if available, and make the PCSOLotto package use it too."""
+    global HTTP
+    if cffi_requests is None:
+        print("curl_cffi not installed; falling back to plain requests (likely to be blocked).", file=sys.stderr)
+        HTTP = requests
+        return
+    HTTP = ChromeHTTP()
+    sys.modules["PCSOLotto.PCSOLotto"].requests = HTTP
+    print("Using Chrome-impersonating HTTP client.")
+
+
 def preflight() -> bool:
     """Load the PCSO search page once and say clearly what came back."""
     try:
-        r = requests.get(PCSO_URL, headers={"user-agent": UA, "accept-language": "en-US,en;q=0.9"}, timeout=60)
+        r = HTTP.get(PCSO_URL, headers={"user-agent": UA, "accept-language": "en-US,en;q=0.9"})
     except Exception as exc:
         print(f"PREFLIGHT: could not reach {PCSO_URL}: {exc}", file=sys.stderr)
         return False
@@ -146,6 +179,7 @@ def main() -> int:
     if results_path.exists():
         existing = json.loads(results_path.read_text(encoding="utf-8")).get("results", [])
 
+    setup_http()
     if not preflight():
         print("ERROR: PCSO did not return its search form to this machine (see PREFLIGHT lines above).", file=sys.stderr)
         return 3

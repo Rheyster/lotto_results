@@ -15,7 +15,14 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import requests
 from PCSOLotto import PCSOLotto
+
+PCSO_URL = "https://www.pcso.gov.ph/SearchLottoResult.aspx"
+UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+)
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "docs" / "api" / "v1"
 PHT = timezone(timedelta(hours=8))
@@ -77,11 +84,27 @@ def normalise(raw: dict) -> list:
     return rows
 
 
+def preflight() -> bool:
+    """Load the PCSO search page once and say clearly what came back."""
+    try:
+        r = requests.get(PCSO_URL, headers={"user-agent": UA, "accept-language": "en-US,en;q=0.9"}, timeout=60)
+    except Exception as exc:
+        print(f"PREFLIGHT: could not reach {PCSO_URL}: {exc}", file=sys.stderr)
+        return False
+    ok = "__VIEWSTATE" in r.text and "__EVENTVALIDATION" in r.text
+    print(f"PREFLIGHT: HTTP {r.status_code}, final URL {r.url}, {len(r.text)} bytes, search form found: {ok}")
+    if not ok:
+        snippet = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", r.text))[:400]
+        print(f"PREFLIGHT: server headers: { {k: v for k, v in r.headers.items() if k.lower() in ('server', 'cf-ray', 'content-type')} }", file=sys.stderr)
+        print(f"PREFLIGHT: page text starts with: {snippet}", file=sys.stderr)
+    return ok
+
+
 def fetch_range(start: date, end: date, retries: int = 3) -> list:
     last_err = None
     for attempt in range(1, retries + 1):
         try:
-            raw = PCSOLotto().results(
+            raw = PCSOLotto(headers=UA).results(
                 start_date=start.strftime("%Y/%m/%d"),
                 end_date=end.strftime("%Y/%m/%d"),
                 peso_sign=False,
@@ -122,6 +145,10 @@ def main() -> int:
     existing = []
     if results_path.exists():
         existing = json.loads(results_path.read_text(encoding="utf-8")).get("results", [])
+
+    if not preflight():
+        print("ERROR: PCSO did not return its search form to this machine (see PREFLIGHT lines above).", file=sys.stderr)
+        return 3
 
     incoming = []
     for s, e in month_chunks(start, today):

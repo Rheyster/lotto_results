@@ -1,0 +1,47 @@
+[
+  {
+    "game": "6/42",
+    "days": [
+      "Tue",
+      "Thu",
+      "Sat"
+    ],
+    "time": "9:00 PM PHT"
+  },
+  {
+    "game": "6/45",
+    "days": [
+      "Mon",
+      "Wed",
+      "Fri"
+    ],
+    "time": "9:00 PM PHT"
+  },
+  {
+    "game": "6/49",
+    "days": [
+      "Tue",
+      "Thu",
+      "Sun"
+    ],
+    "time": "9:00 PM PHT"
+  },
+  {
+    "game": "6/55",
+    "days": [
+      "Mon",
+      "Wed",
+      "Sat"
+    ],
+    "time": "9:00 PM PHT"
+  },
+  {
+    "game": "6/58",
+    "days": [
+      "Tue",
+      "Fri",
+      "Sun"
+    ],
+    "time": "9:00 PM PHT"
+  }
+]

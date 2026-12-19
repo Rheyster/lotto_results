@@ -3,3 +3,4 @@ beautifulsoup4
 requests
 prettytable
 pytz
+curl_cffi

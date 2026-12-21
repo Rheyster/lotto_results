@@ -560,10 +560,12 @@
             </div>
             <button id="clearSavedBtn" class="text-xs font-bold text-pcso-red hover:underline">Clear All</button>
           </div>
-          <div id="savedList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+          <div id="savedSummary"></div>
+          <div id="savedList" class="space-y-2.5 max-h-[34rem] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
+
   </main>
 
   <!-- Toast Notification -->
@@ -877,7 +879,7 @@
         if (!silent) showToast(`Results API synced! (${totalLoaded.toLocaleString()} rows loaded)`);
 
         computeHistoricalAnalytics();
-        renderHistorySection();
+        renderHistorySection(); renderSavedTickets();
       } catch (err) {
         badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200';
         badge.textContent = 'Fallback: Cache';
@@ -1030,7 +1032,7 @@
 
       document.getElementById('addDrawNumbers').value = '';
       computeHistoricalAnalytics();
-      renderHistorySection();
+      renderHistorySection(); renderSavedTickets();
       showToast(`Saved ${date} draw to ${activeGame.name} history!`);
     }
 
@@ -1194,7 +1196,7 @@
       if (rangeEl) rangeEl.textContent = `1 and ${activeGame.max}`;
       renderGameSelector();
       computeHistoricalAnalytics();
-      renderHistorySection();
+      renderHistorySection(); renderSavedTickets();
       runMonteCarloSimulation(Number(document.getElementById('drawCountSlider').value));
     }
 
@@ -1528,25 +1530,101 @@
       renderSavedTickets();
     }
 
+    function padNum(n) { return String(n).padStart(2, '0'); }
+
+    // Compare one saved ticket with the newest saved draw of the same game
+    function compareTicket(t) {
+      const latest = (drawHistory[t.game] || [])[0];
+      if (!latest) return null;
+      const drawn = new Set(latest.numbers), mine = new Set(t.nums);
+      const matched = t.nums.filter(n => drawn.has(n));
+      const missed = t.nums.filter(n => !drawn.has(n));
+      const drawnOnly = latest.numbers.filter(n => !mine.has(n));
+      // "near miss": a number you picked that is exactly 1 away from a drawn number you did not pick
+      const near = missed.map(n => {
+        const hit = drawnOnly.find(d => Math.abs(d - n) === 1);
+        return hit ? { mine: n, drawn: hit } : null;
+      }).filter(Boolean);
+      // draws are at 9 PM PHT; a ticket saved after that was not an entry for this draw
+      const drawTime = new Date(latest.date + 'T21:00:00+08:00').getTime();
+      const savedAfter = Number(t.id) > drawTime;
+      return { latest, matched, missed, drawnOnly, near, savedAfter, pct: Math.round(matched.length / 6 * 100) };
+    }
+
     function renderSavedTickets() {
       const wrap = document.getElementById('savedList');
+      const summary = document.getElementById('savedSummary');
       if (savedTickets.length === 0) {
+        summary.innerHTML = '';
         wrap.innerHTML = `<div class="text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 rounded-xl">No saved tickets yet. Click the star icon on any generated ticket.</div>`;
         return;
       }
-      wrap.innerHTML = savedTickets.map(t => `
-        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-          <div class="space-y-1">
+      const results = savedTickets.map(t => ({ t, c: compareTicket(t) }));
+      const compared = results.filter(r => r.c);
+      if (compared.length) {
+        const totalMatches = compared.reduce((a, r) => a + r.c.matched.length, 0);
+        const avg = Math.round(totalMatches / (compared.length * 6) * 100);
+        const best = compared.reduce((a, r) => (r.c.matched.length > a.c.matched.length ? r : a));
+        summary.innerHTML = `
+          <div class="mb-2.5 p-2.5 rounded-xl border border-blue-200 bg-blue-50 text-xs text-slate-700 space-y-0.5">
+            <div class="font-extrabold text-slate-900">Compared with the latest saved draw of each game</div>
+            <div>${compared.length} of ${savedTickets.length} ticket${savedTickets.length === 1 ? '' : 's'} compared &middot; average match <strong>${avg}%</strong> &middot; best ticket <strong>${best.c.matched.length} of 6</strong> (${best.t.game})</div>
+            <div class="text-[10px] text-slate-500">Match % = numbers you picked that were drawn &divide; 6. It is a scoreboard of past picks only; it does not predict future draws.</div>
+          </div>`;
+      } else {
+        summary.innerHTML = `<div class="mb-2.5 p-2.5 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-900">No draw results saved for your tickets' games yet. Click <strong>Sync Latest Results</strong> to compare.</div>`;
+      }
+
+      wrap.innerHTML = results.map(({ t, c }) => {
+        const header = `
+          <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase text-slate-500">
               <span class="px-1.5 py-0.5 rounded bg-pcso-blue text-white">${t.game}</span>
               <span>Sum ${t.sum}</span>
               <span>Score ${t.score}%</span>
             </div>
+            <button onclick="removeSavedTicket(${t.id})" class="text-slate-400 hover:text-pcso-red p-1" title="Remove">✕</button>
+          </div>`;
+        if (!c) {
+          return `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">${header}
             <div class="flex items-center gap-1.5">${t.nums.map(v => renderBall(v, t.max, 'w-7 h-7 text-[11px]', -1)).join('')}</div>
+            <div class="text-[11px] text-slate-500">No ${t.game} draw results saved yet, so nothing to compare.</div></div>`;
+        }
+        const m = new Set(c.matched);
+        const mineBalls = t.nums.map(v => m.has(v)
+          ? `<span class="inline-flex rounded-full ring-2 ring-emerald-500 ring-offset-1">${renderBall(v, t.max, 'w-7 h-7 text-[11px]', -1)}</span>`
+          : `<span class="inline-flex opacity-35">${renderBall(v, t.max, 'w-7 h-7 text-[11px]', -1)}</span>`).join('');
+        const drawBalls = c.latest.numbers.map(v => m.has(v)
+          ? `<span class="inline-flex rounded-full ring-2 ring-emerald-500 ring-offset-1">${renderBall(v, t.max, 'w-6 h-6 text-[10px]', -1)}</span>`
+          : `<span class="inline-flex rounded-full ring-2 ring-rose-300 ring-offset-1">${renderBall(v, t.max, 'w-6 h-6 text-[10px]', -1)}</span>`).join('');
+        const k = c.matched.length;
+        const barCls = k >= 4 ? 'bg-emerald-500' : k >= 3 ? 'bg-amber-400' : 'bg-slate-300';
+        const label = k === 6 ? 'JACKPOT MATCH!' : `${k} of 6 matched`;
+        const list = arr => arr.length ? arr.map(padNum).join(' ') : 'none';
+        return `
+        <div class="p-2.5 rounded-xl bg-slate-50 border ${k >= 3 ? 'border-emerald-300' : 'border-slate-200'} space-y-2">
+          ${header}
+          <div>
+            <div class="text-[10px] font-bold uppercase text-slate-500 mb-1">Your ticket</div>
+            <div class="flex items-center gap-1.5 flex-wrap">${mineBalls}</div>
           </div>
-          <button onclick="removeSavedTicket(${t.id})" class="text-slate-400 hover:text-pcso-red p-1" title="Remove">✕</button>
-        </div>
-      `).join('');
+          <div>
+            <div class="text-[10px] font-bold uppercase text-slate-500 mb-1">Actual draw &middot; ${c.latest.date}${c.latest.jackpot ? ' &middot; jackpot ' + formatJackpot(c.latest.jackpot) : ''}</div>
+            <div class="flex items-center gap-1.5 flex-wrap">${drawBalls}</div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-xs font-extrabold text-slate-900"><span>${label}</span><span>${c.pct}%</span></div>
+            <div class="h-2 rounded-full bg-slate-200 overflow-hidden mt-1"><div class="h-full ${barCls}" style="width:${c.pct}%"></div></div>
+          </div>
+          <div class="text-[11px] text-slate-600 space-y-0.5">
+            <div><span class="font-bold text-emerald-700">Matched:</span> ${list(c.matched)}</div>
+            <div><span class="font-bold text-slate-700">Your numbers not drawn:</span> ${list(c.missed)}</div>
+            <div><span class="font-bold text-rose-700">Drawn but not on your ticket:</span> ${list(c.drawnOnly)}</div>
+            ${c.near.length ? `<div><span class="font-bold text-amber-700">Near misses (off by 1):</span> ${c.near.map(x => padNum(x.mine) + '→' + padNum(x.drawn)).join(', ')}</div>` : ''}
+            ${c.savedAfter ? '<div class="text-[10px] text-slate-400">Saved after this draw, so it was not an entry for it.</div>' : ''}
+          </div>
+        </div>`;
+      }).join('');
     }
 
     // =========================================================================
@@ -1629,7 +1707,7 @@
     renderSavedTickets();
     document.getElementById('headerOdds').textContent = `1 in ${combinations(activeGame.max, activeGame.pick).toLocaleString()}`;
     computeHistoricalAnalytics();
-    renderHistorySection();
+    renderHistorySection(); renderSavedTickets();
     window.addEventListener('load', () => {
       runMonteCarloSimulation(10000);
       if (navigator.onLine) syncLatestResults(true);

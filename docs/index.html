@@ -1548,7 +1548,88 @@
       // draws are at 9 PM PHT; a ticket saved after that was not an entry for this draw
       const drawTime = new Date(latest.date + 'T21:00:00+08:00').getTime();
       const savedAfter = Number(t.id) > drawTime;
-      return { latest, matched, missed, drawnOnly, near, savedAfter, pct: Math.round(matched.length / 6 * 100) };
+      // Number-by-number closeness
+      const sortedMine = t.nums.slice().sort((a, b) => a - b);
+      const sortedDraw = latest.numbers.slice().sort((a, b) => a - b);
+      const rows = sortedMine.map((n, i) => {
+        const dist = Math.min(...sortedDraw.map(d => Math.abs(d - n)));
+        const nearest = sortedDraw.filter(d => Math.abs(d - n) === dist);
+        return {
+          n, exact: dist === 0, dist,
+          nearest,                                   // can hold 2 numbers when tied
+          gap: nearest.length === 1 ? nearest[0] - n : null,
+          rankDraw: sortedDraw[i], rankGap: sortedDraw[i] - n,
+        };
+      });
+      const stat = arr => {
+        const odd = arr.filter(x => x % 2 === 1).length;
+        const low = arr.filter(x => x <= t.max / 2).length;
+        return { sum: arr.reduce((a, b) => a + b, 0), odd, even: arr.length - odd, low, high: arr.length - low, range: arr[arr.length - 1] - arr[0] };
+      };
+      const detail = {
+        rows,
+        exact: rows.filter(r => r.exact).length,
+        within1: rows.filter(r => !r.exact && r.dist <= 1).length,
+        within2: rows.filter(r => !r.exact && r.dist === 2).length,
+        avgDist: rows.reduce((a, r) => a + r.dist, 0) / rows.length,
+        totalRankGap: rows.reduce((a, r) => a + Math.abs(r.rankGap), 0),
+        mine: stat(sortedMine), draw: stat(sortedDraw),
+      };
+      return { latest, matched, missed, drawnOnly, near, savedAfter, detail, pct: Math.round(matched.length / 6 * 100) };
+    }
+
+    function signedGap(g) { return g === 0 ? '0' : (g > 0 ? '+' : '−') + Math.abs(g); }
+
+    function renderTicketDetails(t, c) {
+      const d = c.detail;
+      const rowsHtml = d.rows.map(r => {
+        const cls = r.exact ? 'bg-emerald-50 text-emerald-800 font-extrabold' : r.dist <= 2 ? 'bg-amber-50 text-amber-800 font-bold' : 'text-slate-700 font-semibold';
+        const nearestTxt = r.nearest.map(padNum).join(' / ');
+        const gapTxt = r.exact ? 'exact' : (r.gap === null ? '±' + r.dist : signedGap(r.gap));
+        return `<tr class="border-t border-slate-100">
+          <td class="py-1 px-1.5 ${cls} rounded-l">${padNum(r.n)}</td>
+          <td class="py-1 px-1.5 text-center">${nearestTxt}</td>
+          <td class="py-1 px-1.5 text-center font-bold ${r.exact ? 'text-emerald-700' : r.dist <= 2 ? 'text-amber-700' : 'text-slate-500'}">${gapTxt}</td>
+          <td class="py-1 px-1.5 text-center">${padNum(r.rankDraw)}</td>
+          <td class="py-1 px-1.5 text-center text-slate-500">${signedGap(r.rankGap)}</td>
+        </tr>`;
+      }).join('');
+      const diff = (a, b) => signedGap(b - a);
+      const pat = (label, mine, draw, dText) => `<tr class="border-t border-slate-100"><td class="py-1 px-1.5 font-bold text-slate-700">${label}</td><td class="py-1 px-1.5 text-center">${mine}</td><td class="py-1 px-1.5 text-center">${draw}</td><td class="py-1 px-1.5 text-center text-slate-500">${dText}</td></tr>`;
+      const chip = (label, val) => `<span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700">${label}: ${val}</span>`;
+      return `
+        <details open class="rounded-lg border border-slate-200 bg-white">
+          <summary class="cursor-pointer select-none px-2.5 py-1.5 text-[11px] font-extrabold text-slate-800">Number-by-number comparison</summary>
+          <div class="px-2.5 pb-2.5 space-y-2">
+            <div class="flex flex-wrap gap-1.5">
+              ${chip('Exact', d.exact + ' of 6')}
+              ${chip('Off by 1', d.within1)}
+              ${chip('Off by 2', d.within2)}
+              ${chip('Avg gap to nearest', d.avgDist.toFixed(1))}
+              ${chip('Sum difference', diff(d.mine.sum, d.draw.sum))}
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-[11px]">
+                <thead><tr class="text-[9px] uppercase tracking-wide text-slate-500">
+                  <th class="text-left pb-1 px-1.5">Your #</th><th class="pb-1 px-1.5">Nearest drawn</th><th class="pb-1 px-1.5">Gap</th><th class="pb-1 px-1.5">Same rank in draw</th><th class="pb-1 px-1.5">Gap</th>
+                </tr></thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+            <div class="text-[10px] text-slate-500 leading-relaxed">Gap = drawn number minus yours (+ means the draw was higher, − lower). "Same rank" lines up your numbers and the draw's from lowest to highest (1st with 1st, 2nd with 2nd...). Total rank gap: <strong>${d.totalRankGap}</strong> (smaller means closer overall).</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-[11px]">
+                <thead><tr class="text-[9px] uppercase tracking-wide text-slate-500"><th class="text-left pb-1 px-1.5">Pattern</th><th class="pb-1 px-1.5">Yours</th><th class="pb-1 px-1.5">Draw</th><th class="pb-1 px-1.5">Diff</th></tr></thead>
+                <tbody>
+                  ${pat('Sum', d.mine.sum, d.draw.sum, diff(d.mine.sum, d.draw.sum))}
+                  ${pat('Odd / Even', d.mine.odd + ' / ' + d.mine.even, d.draw.odd + ' / ' + d.draw.even, d.mine.odd === d.draw.odd ? 'same' : 'different')}
+                  ${pat('Low / High', d.mine.low + ' / ' + d.mine.high, d.draw.low + ' / ' + d.draw.high, d.mine.low === d.draw.low ? 'same' : 'different')}
+                  ${pat('Spread (high − low)', d.mine.range, d.draw.range, diff(d.mine.range, d.draw.range))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>`;
     }
 
     function renderSavedTickets() {
@@ -1623,6 +1704,7 @@
             ${c.near.length ? `<div><span class="font-bold text-amber-700">Near misses (off by 1):</span> ${c.near.map(x => padNum(x.mine) + '→' + padNum(x.drawn)).join(', ')}</div>` : ''}
             ${c.savedAfter ? '<div class="text-[10px] text-slate-400">Saved after this draw, so it was not an entry for it.</div>' : ''}
           </div>
+          ${renderTicketDetails(t, c)}
         </div>`;
       }).join('');
     }

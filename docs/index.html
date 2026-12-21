@@ -180,7 +180,7 @@
           </div>
           <p id="syncStatusText" class="text-xs text-slate-500 mt-0.5">Pre-configured for Results API Public PCSO Data API. Click "Sync Latest Results" to fetch metadata, results, and schedule.</p>
           <p id="snapshotDisclaimerText" class="text-[11px] text-amber-800 bg-amber-50/90 border border-amber-200/80 rounded-lg px-2.5 py-1 mt-1.5 inline-flex items-center gap-1.5">
-            <span class="font-bold">Note:</span> Results are copied from the PCSO website by an automatic job after each 9 PM draw (usually updated by ~10:30 PM PHT). This is unofficial &mdash; always confirm with PCSO. Use "Add / Paste Latest Draw" for same-night results.
+            <span class="font-bold">Note:</span> Results are copied from the PCSO website by an automatic job after each 9 PM draw (usually updated by ~10:30 PM PHT). This is unofficial &mdash; always confirm with PCSO.
           </p>
         </div>
 
@@ -261,26 +261,15 @@
             </div>
           </div>
 
-          <!-- Quick Add / Paste Latest Draw Inline Form -->
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+          <!-- Draw Insights -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-4">
             <div class="flex items-center justify-between">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Add / Paste Latest Draw</h3>
-              <span class="text-[10px] text-slate-500">Saves to localStorage</span>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Draw Insights</h3>
+              <span id="insightsGame" class="text-[10px] font-bold text-slate-500"></span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input id="addDrawDate" type="date"
-                class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-pcso-blue" />
-              <input id="addDrawJackpot" type="text" placeholder="Jackpot (e.g. ₱85M)"
-                class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-pcso-blue" />
-            </div>
-            <div class="flex gap-2">
-              <input id="addDrawNumbers" type="text" placeholder="6 numbers e.g. 05 14 23 32 41 55"
-                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-pcso-blue" />
-              <button id="addDrawBtn"
-                class="px-4 py-2 rounded-xl bg-pcso-red hover:bg-pcso-crimson text-white text-xs font-extrabold active:scale-95 transition">
-                Save Draw
-              </button>
-            </div>
+            <div id="nextDrawBlock"></div>
+            <div id="jackpotTrendBlock"></div>
+            <div id="recentSumsBlock"></div>
           </div>
         </div>
 
@@ -381,19 +370,12 @@
           </span>
         </div>
 
-        <div class="space-y-2">
+        <div class="space-y-1">
           <div class="flex items-center justify-between text-sm">
             <span class="font-semibold text-slate-700">Virtual Draws</span>
-            <span id="drawCountLabel" class="font-extrabold text-pcso-blue bg-blue-50 px-2.5 py-0.5 rounded-lg">10,000</span>
+            <span id="drawCountLabel" class="font-extrabold text-pcso-blue bg-blue-50 px-2.5 py-0.5 rounded-lg">100,000</span>
           </div>
-          <input id="drawCountSlider" type="range" min="1000" max="25000" step="1000" value="10000"
-            class="w-full accent-pcso-blue cursor-pointer h-2 bg-slate-200 rounded-lg" />
-          <div class="grid grid-cols-4 gap-1.5 pt-1">
-            <button data-draws="1000" class="preset-draw text-xs font-bold py-1.5 rounded-lg border border-slate-200 hover:border-pcso-blue hover:text-pcso-blue transition">1k</button>
-            <button data-draws="5000" class="preset-draw text-xs font-bold py-1.5 rounded-lg border border-slate-200 hover:border-pcso-blue hover:text-pcso-blue transition">5k</button>
-            <button data-draws="10000" class="preset-draw text-xs font-bold py-1.5 rounded-lg border border-pcso-blue bg-blue-50 text-pcso-blue transition">10k</button>
-            <button data-draws="25000" class="preset-draw text-xs font-bold py-1.5 rounded-lg border border-slate-200 hover:border-pcso-blue hover:text-pcso-blue transition">25k</button>
-          </div>
+          <p class="text-[11px] text-slate-500">Every run simulates 100,000 draws of the selected game.</p>
         </div>
 
         <button id="runSimBtn"
@@ -445,16 +427,16 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- SMART TICKET GENERATOR (WITH MODE TOGGLE) & COMBO CHECKER        -->
+    <!-- MONTE CARLO / BELL-CURVE TICKET GENERATOR & COMBO CHECKER       -->
     <!-- ================================================================ -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">Smart Ticket Generator &amp; Optimizer</h2>
-            <p class="text-xs text-slate-500">Switch between pure random Monte Carlo or History-Weighted sampling</p>
+            <p class="text-xs text-slate-500">Picks the combinations that best fit the Monte Carlo results and the Gaussian bell curve (sum, odd/even, low/high) of the selected game.</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <button id="genOneBtn"
               class="px-4 py-2 rounded-xl bg-pcso-yellow hover:bg-pcso-gold text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition">
               Generate 1
@@ -463,69 +445,20 @@
               class="px-4 py-2 rounded-xl bg-pcso-red hover:bg-pcso-crimson text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition">
               Generate 5
             </button>
+            <button id="genTenBtn"
+              class="px-4 py-2 rounded-xl bg-pcso-blue hover:bg-pcso-dark text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition">
+              Generate 10
+            </button>
+            <button id="genTwentyBtn"
+              class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition">
+              Generate 20
+            </button>
           </div>
         </div>
 
-        <!-- Generation Mode Toggle -->
-        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 space-y-2.5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-pcso-blue">Generation Mode</span>
-            <div class="inline-flex rounded-lg bg-white border border-blue-200 p-0.5 text-[11px] font-bold">
-              <button id="modePureBtn" type="button"
-                class="px-2.5 py-1 rounded-md bg-pcso-blue text-white transition">
-                Pure Monte Carlo
-              </button>
-              <button id="modeWeightedBtn" type="button"
-                class="px-2.5 py-1 rounded-md text-slate-600 hover:text-pcso-blue transition">
-                History-Weighted
-              </button>
-            </div>
-          </div>
-
-          <div id="weightBiasWrap" class="hidden flex flex-wrap items-center gap-2 pt-1 border-t border-blue-200/70 text-xs">
-            <span class="font-semibold text-slate-700">Bias:</span>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1 rounded-lg border border-blue-200">
-              <input type="radio" name="weightBias" value="balanced" checked class="accent-pcso-blue" />
-              <span class="font-semibold text-slate-800">Balanced (Mix)</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1 rounded-lg border border-blue-200">
-              <input type="radio" name="weightBias" value="hot" class="accent-pcso-red" />
-              <span class="font-semibold text-slate-800">Hot Bias</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1 rounded-lg border border-blue-200">
-              <input type="radio" name="weightBias" value="cold" class="accent-pcso-blue" />
-              <span class="font-semibold text-slate-800">Cold / Overdue Bias</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Balance Filter Toggles -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm">
-          <label class="flex items-center gap-2.5 cursor-pointer select-none">
-            <input id="filterSweetSpot" type="checkbox" checked class="w-4 h-4 accent-pcso-blue rounded" />
-            <span class="font-medium text-slate-800">Enforce ±1σ Bell-Curve Sum</span>
-          </label>
-          <label class="flex items-center gap-2.5 cursor-pointer select-none">
-            <input id="filterOddEven" type="checkbox" checked class="w-4 h-4 accent-pcso-blue rounded" />
-            <span class="font-medium text-slate-800">Balanced Odd/Even (2:4, 3:3, 4:2)</span>
-          </label>
-          <label class="flex items-center gap-2.5 cursor-pointer select-none">
-            <input id="filterLowHigh" type="checkbox" checked class="w-4 h-4 accent-pcso-blue rounded" />
-            <span class="font-medium text-slate-800">Balanced Low/High Split</span>
-          </label>
-          <label class="flex items-center gap-2.5 cursor-pointer select-none">
-            <input id="filterNoConsec" type="checkbox" checked class="w-4 h-4 accent-pcso-blue rounded" />
-            <span class="font-medium text-slate-800">Avoid 3+ Consecutive Clichés</span>
-          </label>
-          <label class="flex items-center gap-2.5 cursor-pointer select-none sm:col-span-2">
-            <input id="filterNoBirthday" type="checkbox" checked class="w-4 h-4 accent-pcso-blue rounded" />
-            <span class="font-medium text-slate-800">Avoid Birthday-Only Bias (not all ≤ 31)</span>
-          </label>
-        </div>
-
-        <div id="generatedList" class="space-y-3">
+        <div id="generatedList" class="space-y-3 max-h-[46rem] overflow-y-auto pr-1">
           <div class="text-center py-8 border-2 border-dashed border-slate-200 rounded-xl text-slate-400 text-sm">
-            Click <strong>Generate 1</strong> or <strong>Generate 5</strong> to draw optimized combinations.
+            Click <strong>Generate 1</strong> or <strong>Generate 5</strong> to pick combinations that fit the Monte Carlo engine and the bell curve.
           </div>
         </div>
       </div>
@@ -584,6 +517,8 @@
     // =========================================================================
     const DEFAULT_API_BASE_URL = 'https://rheyster.github.io/lotto_results/api/v1/';
 
+    const SIM_DRAWS = 100000; // Monte Carlo draws per run
+
     const GAMES = [
       { id: '6/42', name: 'Lotto 6/42', max: 42, pick: 6, jackpotBase: '₱15,400,000', defaultSchedule: 'Tue, Thu & Sat · 9:00 PM PHT' },
       { id: '6/45', name: 'Mega Lotto 6/45', max: 45, pick: 6, jackpotBase: '₱28,900,000', defaultSchedule: 'Mon, Wed & Fri · 9:00 PM PHT' },
@@ -603,7 +538,6 @@
     let activeGame = GAMES[4]; // Default: Ultra Lotto 6/58
     let simState = null;
     let highlightedCombo = null;
-    let generationMode = 'pure'; // 'pure' | 'weighted'
     let histStats = { freq: new Map(), gaps: new Map(), hot: [], cold: [], overdue: [] };
     let savedTickets = JSON.parse(localStorage.getItem(STORAGE_KEYS.saved) || '[]');
     let drawHistory = {};
@@ -879,7 +813,7 @@
         if (!silent) showToast(`Results API synced! (${totalLoaded.toLocaleString()} rows loaded)`);
 
         computeHistoricalAnalytics();
-        renderHistorySection(); renderSavedTickets();
+        renderHistorySection(); renderSavedTickets(); renderInsights();
       } catch (err) {
         badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200';
         badge.textContent = 'Fallback: Cache';
@@ -940,7 +874,7 @@
         document.getElementById('latestDrawJackpot').textContent = '₱—';
         document.getElementById('latestDrawWinners').textContent = '—';
         document.getElementById('latestDrawSourceTag').textContent = 'No data yet';
-        document.getElementById('latestDrawBalls').innerHTML = '<span class="text-xs text-blue-100">No results saved yet. Click "Sync Latest Results" or add a draw manually.</span>';
+        document.getElementById('latestDrawBalls').innerHTML = '<span class="text-xs text-blue-100">No results saved yet. Click "Sync Latest Results".</span>';
       } else {
         document.getElementById('latestDrawGame').textContent = activeGame.name;
         document.getElementById('latestDrawDate').textContent = latest.date;
@@ -1012,29 +946,6 @@
       }).join('');
     }
 
-    function addManualDraw() {
-      const date = document.getElementById('addDrawDate').value || new Date().toISOString().slice(0, 10);
-      const jackpot = document.getElementById('addDrawJackpot').value.trim() || activeGame.jackpotBase;
-      const raw = document.getElementById('addDrawNumbers').value;
-      const nums = [...new Set(raw.split(/[\s,;-]+/).map(x => parseInt(x, 10)).filter(x => !isNaN(x)))];
-
-      if (nums.length !== 6 || nums.some(v => v < 1 || v > activeGame.max)) {
-        showToast(`Enter 6 unique numbers between 1 and ${activeGame.max}.`);
-        return;
-      }
-      nums.sort((a, b) => a - b);
-
-      const list = drawHistory[activeGame.id] || [];
-      list.unshift({ date, numbers: nums, jackpot, winners: 0, source: 'manual' });
-      list.sort((a, b) => b.date.localeCompare(a.date));
-      drawHistory[activeGame.id] = list;
-      persistHistory();
-
-      document.getElementById('addDrawNumbers').value = '';
-      computeHistoricalAnalytics();
-      renderHistorySection(); renderSavedTickets();
-      showToast(`Saved ${date} draw to ${activeGame.name} history!`);
-    }
 
     // =========================================================================
     // MONTE CARLO SIMULATION & WEIGHTED SAMPLING
@@ -1052,42 +963,7 @@
       return out.sort((a, b) => a - b);
     }
 
-    function drawWeightedUniqueSorted(n, k = 6, bias = 'balanced') {
-      const pool = [];
-      const weights = [];
-      const maxFreq = Math.max(1, ...[...histStats.freq.values()]);
-      const maxGap = Math.max(1, ...[...histStats.gaps.values()]);
-
-      for (let i = 1; i <= n; i++) {
-        pool.push(i);
-        const f = (histStats.freq.get(i) || 0) / maxFreq;
-        const g = (histStats.gaps.get(i) || 0) / maxGap;
-        // Subtle weighting so draws remain well-spread
-        let w = 1.0;
-        if (bias === 'hot') w = 0.6 + f * 1.4;
-        else if (bias === 'cold') w = 0.6 + g * 1.4;
-        else w = 0.75 + (f * 0.45 + g * 0.45);
-        weights.push(w);
-      }
-
-      const out = [];
-      for (let pick = 0; pick < k; pick++) {
-        let total = 0;
-        for (let i = 0; i < weights.length; i++) total += weights[i];
-        let r = Math.random() * total;
-        let chosen = 0;
-        for (let i = 0; i < weights.length; i++) {
-          r -= weights[i];
-          if (r <= 0) { chosen = i; break; }
-        }
-        out.push(pool[chosen]);
-        pool.splice(chosen, 1);
-        weights.splice(chosen, 1);
-      }
-      return out.sort((a, b) => a - b);
-    }
-
-    function runMonteCarloSimulation(draws = 10000) {
+    function runMonteCarloSimulation(draws = SIM_DRAWS) {
       const n = activeGame.max;
       const k = activeGame.pick;
       const mid = Math.floor(n / 2);
@@ -1196,8 +1072,8 @@
       if (rangeEl) rangeEl.textContent = `1 and ${activeGame.max}`;
       renderGameSelector();
       computeHistoricalAnalytics();
-      renderHistorySection(); renderSavedTickets();
-      runMonteCarloSimulation(Number(document.getElementById('drawCountSlider').value));
+      renderHistorySection(); renderSavedTickets(); renderInsights();
+      runMonteCarloSimulation(SIM_DRAWS);
     }
 
     function updateKPIs() {
@@ -1376,46 +1252,63 @@
       return { nums: sorted, sum, odd, even: 6 - odd, low, high: 6 - low, maxRun, allBirthday, score, badge, badgeCls };
     }
 
-    function passesFilters(info) {
-      if (document.getElementById('filterSweetSpot').checked && simState && (info.sum < simState.sweetMin || info.sum > simState.sweetMax)) return false;
-      if (document.getElementById('filterOddEven').checked && ![2, 3, 4].includes(info.odd)) return false;
-      if (document.getElementById('filterLowHigh').checked && ![2, 3, 4].includes(info.low)) return false;
-      if (document.getElementById('filterNoConsec').checked && info.maxRun >= 3) return false;
-      if (document.getElementById('filterNoBirthday').checked && info.allBirthday) return false;
-      return true;
+    // How well a combination fits the Monte Carlo results and the bell curve (0 to 1).
+    // 1 = right at the peak of the simulated sum curve AND the most common odd/even and low/high splits.
+    function mcFit(info) {
+      const z = (info.sum - simState.mean) / simState.std;
+      const gauss = Math.exp(-0.5 * z * z);
+      const oeShare = (simState.oddEvenFreq.get(`${info.odd}:${info.even}`) || 0) / simState.draws;
+      const lhShare = (simState.lowHighFreq.get(`${info.low}:${info.high}`) || 0) / simState.draws;
+      const oeRel = oeShare / (simState.topOE[1] / simState.draws);
+      const lhRel = lhShare / (simState.topLH[1] / simState.draws);
+      return { z, gauss, oeShare, lhShare, fit: gauss * oeRel * lhRel };
     }
 
     function generateTickets(count = 1) {
-      const bias = (document.querySelector('input[name="weightBias"]:checked') || {}).value || 'balanced';
-      const results = [];
-      let relaxed = false;
-      for (let t = 0; t < count; t++) {
-        let best = null, passed = false;
-        for (let attempt = 0; attempt < 400; attempt++) {
-          const draw = generationMode === 'weighted'
-            ? drawWeightedUniqueSorted(activeGame.max, 6, bias)
-            : drawUniqueSorted(activeGame.max, 6);
-          const info = analyzeCombo(draw);
-          if (passesFilters(info)) { best = info; passed = true; break; }
-          if (!best || info.score > best.score) best = info;
-        }
-        if (!passed) relaxed = true;
-        results.push(best);
+      if (!simState || simState.gameId !== activeGame.id) {
+        showToast('Monte Carlo is still running for this game. Try again in a moment.');
+        return;
       }
-      if (relaxed) showToast('Some filters could not all be met, so the closest ticket was used.');
+      const POOL = 4000;
+      const taken = new Set();
+      const results = [];
+      for (let t = 0; t < count; t++) {
+        // Candidate pool: random combinations, each scored against the simulation + bell curve.
+        // The ticket is then drawn from the pool with probability that rises steeply with its fit.
+        const pool = [];
+        let total = 0;
+        for (let i = 0; i < POOL; i++) {
+          const info = analyzeCombo(drawUniqueSorted(activeGame.max, 6));
+          if (taken.has(info.nums.join('-'))) continue;
+          info.mc = mcFit(info);
+          const w = Math.pow(info.mc.fit, 3);
+          pool.push({ info, w });
+          total += w;
+        }
+        let r = Math.random() * total, pick = pool[pool.length - 1];
+        for (const c of pool) { r -= c.w; if (r <= 0) { pick = c; break; } }
+        taken.add(pick.info.nums.join('-'));
+        const info = pick.info;
+        info.score = Math.round(info.mc.fit * 100);
+        if (info.score >= 70) { info.badgeCls = 'bg-emerald-100 text-emerald-800 border-emerald-200'; }
+        else if (info.score >= 40) { info.badgeCls = 'bg-amber-100 text-amber-800 border-amber-200'; }
+        else { info.badgeCls = 'bg-red-100 text-red-800 border-red-200'; }
+        results.push(info);
+      }
 
-      const modeTag = generationMode === 'weighted'
-        ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold uppercase">${bias} weighted</span>`
-        : `<span class="px-2 py-0.5 rounded-lg bg-blue-50 text-pcso-blue border border-blue-200 text-[10px] font-bold uppercase">pure sim</span>`;
+      const basisHeader = `<div class="text-[11px] text-slate-600 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">Based on <strong>${simState.draws.toLocaleString()}</strong> simulated draws of ${activeGame.name}: average sum <strong>${simState.mean.toFixed(1)}</strong>, standard deviation <strong>${simState.std.toFixed(1)}</strong>. Fit % = how close the ticket is to the bell-curve peak and to the most common odd/even and low/high splits.</div>`;
 
-      document.getElementById('generatedList').innerHTML = results.map(r => {
+      document.getElementById('generatedList').innerHTML = basisHeader + results.map(r => {
         const balls = r.nums.map((v, bi) => renderBall(v, activeGame.max, 'w-9 h-9 sm:w-10 sm:h-10 text-sm', bi * 50)).join('');
         const jsonNums = JSON.stringify(r.nums);
         return `
           <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:shadow-md transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex items-center gap-2 flex-wrap">${balls}</div>
-              <div class="flex items-center gap-1.5">${modeTag}<span class="text-[10px] text-slate-500 font-semibold">O/E ${r.odd}:${r.even} · L/H ${r.low}:${r.high}</span></div>
+              <div class="text-[10px] text-slate-500 font-semibold leading-relaxed">
+                Sum ${r.sum} is ${r.mc.z >= 0 ? '+' : ''}${r.mc.z.toFixed(2)}σ from the simulated average<br>
+                O/E ${r.odd}:${r.even} appears in ${(r.mc.oeShare * 100).toFixed(1)}% of simulated draws · L/H ${r.low}:${r.high} in ${(r.mc.lhShare * 100).toFixed(1)}%
+              </div>
             </div>
             <div class="flex items-center gap-2 justify-between sm:justify-end">
               <div class="flex items-center gap-1.5 text-[11px] font-bold">
@@ -1727,44 +1620,16 @@
       showToast('Reset to default Results API API URL.');
     });
     document.getElementById('syncResultsBtn').addEventListener('click', () => syncLatestResults(false));
-    document.getElementById('addDrawBtn').addEventListener('click', addManualDraw);
     document.getElementById('historySearchInput').addEventListener('input', renderHistorySection);
 
-    document.getElementById('modePureBtn').addEventListener('click', () => {
-      generationMode = 'pure';
-      document.getElementById('modePureBtn').className = 'px-2.5 py-1 rounded-md bg-pcso-blue text-white transition';
-      document.getElementById('modeWeightedBtn').className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-pcso-blue transition';
-      document.getElementById('weightBiasWrap').classList.add('hidden');
-    });
-    document.getElementById('modeWeightedBtn').addEventListener('click', () => {
-      generationMode = 'weighted';
-      document.getElementById('modeWeightedBtn').className = 'px-2.5 py-1 rounded-md bg-pcso-yellow text-slate-950 transition';
-      document.getElementById('modePureBtn').className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-pcso-blue transition';
-      document.getElementById('weightBiasWrap').classList.remove('hidden');
-    });
-
-    document.getElementById('drawCountSlider').addEventListener('input', e => {
-      const val = Number(e.target.value);
-      document.getElementById('drawCountLabel').textContent = val.toLocaleString();
-      document.querySelectorAll('.preset-draw').forEach(btn => {
-        const active = Number(btn.dataset.draws) === val;
-        btn.className = active
-          ? 'preset-draw text-xs font-bold py-1.5 rounded-lg border border-pcso-blue bg-blue-50 text-pcso-blue transition'
-          : 'preset-draw text-xs font-bold py-1.5 rounded-lg border border-slate-200 hover:border-pcso-blue hover:text-pcso-blue transition';
-      });
-    });
-    document.querySelectorAll('.preset-draw').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.getElementById('drawCountSlider').value = btn.dataset.draws;
-        document.getElementById('drawCountSlider').dispatchEvent(new Event('input'));
-      });
-    });
 
     document.getElementById('runSimBtn').addEventListener('click', () => {
-      runMonteCarloSimulation(Number(document.getElementById('drawCountSlider').value));
+      runMonteCarloSimulation(SIM_DRAWS);
     });
     document.getElementById('genOneBtn').addEventListener('click', () => generateTickets(1));
     document.getElementById('genFiveBtn').addEventListener('click', () => generateTickets(5));
+    document.getElementById('genTenBtn').addEventListener('click', () => generateTickets(10));
+    document.getElementById('genTwentyBtn').addEventListener('click', () => generateTickets(20));
     document.getElementById('checkComboBtn').addEventListener('click', checkManualCombo);
     document.getElementById('checkerInput').addEventListener('keydown', e => {
       if (e.key === 'Enter') checkManualCombo();
@@ -1776,22 +1641,126 @@
       showToast('Cleared all saved tickets.');
     });
 
+    setInterval(renderNextDraw, 30000);
     window.addEventListener('online', updateNetworkBadge);
     window.addEventListener('offline', updateNetworkBadge);
     window.addEventListener('resize', () => { if (simState) drawBellCurveChart(); });
 
+    // ====================================================================
+    // DRAW INSIGHTS (next draw countdown, jackpot trend, recent sums)
+    // ====================================================================
+    const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    function nextDrawInstant() {
+      const text = apiScheduleMap[activeGame.id] || activeGame.defaultSchedule;
+      const days = new Set((text.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/gi) || []).map(d => WEEKDAYS.findIndex(w => w.toLowerCase() === d.slice(0, 3).toLowerCase())));
+      const tm = text.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+      let hh = tm ? parseInt(tm[1], 10) % 12 + (tm[3].toUpperCase() === 'PM' ? 12 : 0) : 21;
+      const mm = tm ? parseInt(tm[2], 10) : 0;
+      if (!days.size) return null;
+      const nowMs = Date.now();
+      const ph = new Date(nowMs + 8 * 3600e3); // clock in the Philippines (UTC+8)
+      for (let d = 0; d <= 8; d++) {
+        const dayDate = new Date(Date.UTC(ph.getUTCFullYear(), ph.getUTCMonth(), ph.getUTCDate() + d));
+        if (!days.has(dayDate.getUTCDay())) continue;
+        const instant = Date.UTC(dayDate.getUTCFullYear(), dayDate.getUTCMonth(), dayDate.getUTCDate(), hh, mm) - 8 * 3600e3;
+        if (instant > nowMs) return instant;
+      }
+      return null;
+    }
+
+    function renderNextDraw() {
+      const el = document.getElementById('nextDrawBlock');
+      if (!el) return;
+      const at = nextDrawInstant();
+      if (!at) { el.innerHTML = ''; return; }
+      const diff = at - Date.now();
+      const mins = Math.max(0, Math.floor(diff / 60000));
+      const dd = Math.floor(mins / 1440), hh = Math.floor((mins % 1440) / 60), mm = mins % 60;
+      const left = dd > 0 ? `${dd}d ${hh}h` : hh > 0 ? `${hh}h ${mm}m` : `${mm}m`;
+      const when = new Date(at).toLocaleString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' });
+      el.innerHTML = `
+        <div class="rounded-xl bg-slate-900 text-white p-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-300">Next ${activeGame.id} draw</div>
+            <div class="text-sm font-extrabold">${when} PHT</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-300">Countdown</div>
+            <div class="text-lg font-black text-pcso-yellow">${left}</div>
+          </div>
+        </div>
+        <div class="text-[10px] text-slate-400 mt-1">Based on the regular schedule. Holiday schedules can differ.</div>`;
+    }
+
+    function renderInsights() {
+      document.getElementById('insightsGame').textContent = activeGame.name;
+      renderNextDraw();
+      const list = drawHistory[activeGame.id] || [];
+      const trendEl = document.getElementById('jackpotTrendBlock');
+      const sumsEl = document.getElementById('recentSumsBlock');
+      if (list.length === 0) {
+        trendEl.innerHTML = '';
+        sumsEl.innerHTML = '<div class="text-xs text-slate-500">No draws saved yet. Click <strong>Sync Latest Results</strong> to see insights.</div>';
+        return;
+      }
+      const amount = d => parseInt(String(d.jackpot == null ? '' : d.jackpot).replace(/[^\d]/g, ''), 10) || 0;
+
+      // Jackpot trend: last 12 draws, oldest to newest
+      const recent = list.slice(0, 12).reverse();
+      const vals = recent.map(amount);
+      const maxV = Math.max(...vals, 1);
+      const bars = recent.map((d, i) => {
+        const h = Math.max(6, Math.round(vals[i] / maxV * 100));
+        const won = Number(d.winners) > 0;
+        return `<div class="flex-1 rounded-t ${won ? 'bg-emerald-500' : 'bg-pcso-blue'}" style="height:${h}%" title="${d.date}: ${formatJackpot(d.jackpot)}${won ? ' (jackpot won)' : ''}"></div>`;
+      }).join('');
+      const lastWinIdx = list.findIndex(d => Number(d.winners) > 0);
+      const winsRecent = list.slice(0, 12).filter(d => Number(d.winners) > 0).length;
+      trendEl.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1">
+            <span>Jackpot, last ${recent.length} draws</span><span>High ${formatJackpot(maxV)}</span>
+          </div>
+          <div class="flex items-end gap-0.5 h-14 border-b border-slate-200">${bars}</div>
+          <div class="text-[11px] text-slate-600 mt-1.5 space-y-0.5">
+            <div>Latest jackpot: <strong>${formatJackpot(list[0].jackpot)}</strong> (${list[0].date})</div>
+            <div>${lastWinIdx === -1 ? 'No jackpot winner found in the saved draws.' : lastWinIdx === 0 ? `Jackpot was won in the latest draw (${list[0].date}).` : `Draws since the jackpot was last won: <strong>${lastWinIdx}</strong> (${list[lastWinIdx].date}).`} Jackpot won in ${winsRecent} of the last ${recent.length} draws.</div>
+            <div class="text-[10px] text-slate-400">Green bars = jackpot was won that draw.</div>
+          </div>
+        </div>`;
+
+      // Recent sums against the theoretical bell curve
+      const theo = theoreticalStats(activeGame.max, 6);
+      const last10 = list.slice(0, 10);
+      const sumOf = d => d.numbers.reduce((a, b) => a + b, 0);
+      const avg = last10.reduce((a, d) => a + sumOf(d), 0) / last10.length;
+      const rows = last10.map(d => {
+        const sm = sumOf(d), z = (sm - theo.mean) / theo.std;
+        const cls = Math.abs(z) <= 1 ? 'text-emerald-700' : Math.abs(z) <= 2 ? 'text-amber-700' : 'text-rose-700';
+        return `<tr class="border-t border-slate-100"><td class="py-1 pr-2 text-slate-600">${d.date}</td><td class="py-1 px-2 text-right font-semibold text-slate-800">${sm}</td><td class="py-1 pl-2 text-right font-bold ${cls}">${z >= 0 ? '+' : ''}${z.toFixed(2)}σ</td></tr>`;
+      }).join('');
+      sumsEl.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1">
+            <span>Recent draws on the bell curve</span><span>Expected avg ${theo.mean.toFixed(0)}</span>
+          </div>
+          <table class="w-full text-[11px]"><thead><tr class="text-[9px] uppercase tracking-wide text-slate-400"><th class="text-left pb-1">Draw</th><th class="text-right pb-1 px-2">Sum</th><th class="text-right pb-1">Distance</th></tr></thead><tbody>${rows}</tbody></table>
+          <div class="text-[11px] text-slate-600 mt-1">Average sum of the last ${last10.length}: <strong>${avg.toFixed(1)}</strong> (theoretical ${theo.mean.toFixed(1)}, σ ${theo.std.toFixed(1)}).</div>
+        </div>`;
+    }
+
     // Boot
     loadHistoryFromStorage();
     document.getElementById('apiUrlInput').value = getApiBaseUrl();
-    document.getElementById('addDrawDate').value = new Date().toISOString().slice(0, 10);
     updateNetworkBadge();
     renderGameSelector();
     renderSavedTickets();
     document.getElementById('headerOdds').textContent = `1 in ${combinations(activeGame.max, activeGame.pick).toLocaleString()}`;
     computeHistoricalAnalytics();
-    renderHistorySection(); renderSavedTickets();
+    renderHistorySection(); renderSavedTickets(); renderInsights();
     window.addEventListener('load', () => {
-      runMonteCarloSimulation(10000);
+      runMonteCarloSimulation(SIM_DRAWS);
       if (navigator.onLine) syncLatestResults(true);
     });
   </script>

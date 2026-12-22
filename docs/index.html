@@ -91,6 +91,62 @@
     ::-webkit-scrollbar-track { background: #E2E8F0; }
     ::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #64748B; }
+
+    /* ---------- Polished buttons ---------- */
+    .btn {
+      position: relative; overflow: hidden;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      font-weight: 800; border-radius: 0.9rem; line-height: 1.1; white-space: nowrap;
+      transition: transform .15s ease, box-shadow .2s ease, filter .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease;
+    }
+    .btn::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%);
+      transform: translateX(-120%); transition: transform .6s ease;
+    }
+    .btn:hover::before { transform: translateX(120%); }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0) scale(.97); }
+    .btn:focus-visible { outline: 3px solid rgba(37,99,235,.45); outline-offset: 2px; }
+    .btn svg { flex-shrink: 0; }
+    .btn:disabled { cursor: progress; transform: none; filter: saturate(.75); }
+    .btn:disabled::before { display: none; }
+
+    .btn-sync {
+      color: #fff;
+      background: linear-gradient(135deg, #2563EB 0%, #0038A8 55%, #00236B 100%);
+      box-shadow: 0 10px 20px -8px rgba(0,56,168,.6), inset 0 1px 0 rgba(255,255,255,.28);
+    }
+    .btn-sync:hover { box-shadow: 0 14px 26px -8px rgba(0,56,168,.7), inset 0 1px 0 rgba(255,255,255,.35); filter: brightness(1.06); }
+
+    .btn-ghost {
+      color: #334155; background: #fff; border: 1px solid #CBD5E1;
+      box-shadow: 0 1px 2px rgba(15,23,42,.06);
+    }
+    .btn-ghost:hover { color: #0038A8; border-color: #0038A8; background: #EFF6FF; }
+    .btn-ghost.is-open { color: #0038A8; border-color: #0038A8; background: #EFF6FF; }
+    .btn-ghost .gear { transition: transform .35s ease; }
+    .btn-ghost:hover .gear { transform: rotate(60deg); }
+    .btn-ghost .chev { transition: transform .2s ease; }
+    .btn-ghost.is-open .chev, .btn-ghost[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+    .btn-gen { color: #fff; }
+    .btn-gen .btn-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 1.55rem; height: 1.55rem; padding: 0 .35rem; border-radius: 9999px;
+      font-size: .75rem; font-weight: 900; background: rgba(255,255,255,.22);
+    }
+    .btn-gen-yellow { color: #0F172A; background: linear-gradient(135deg, #FDE047 0%, #FCD116 55%, #E5B800 100%); box-shadow: 0 10px 18px -8px rgba(229,184,0,.75), inset 0 1px 0 rgba(255,255,255,.55); }
+    .btn-gen-yellow .btn-count { background: rgba(15,23,42,.14); }
+    .btn-gen-red { background: linear-gradient(135deg, #EF4444 0%, #CE1126 55%, #A80D1E 100%); box-shadow: 0 10px 18px -8px rgba(206,17,38,.65), inset 0 1px 0 rgba(255,255,255,.28); }
+    .btn-gen-blue { background: linear-gradient(135deg, #2563EB 0%, #0038A8 55%, #00236B 100%); box-shadow: 0 10px 18px -8px rgba(0,56,168,.65), inset 0 1px 0 rgba(255,255,255,.28); }
+    .btn-gen-dark { background: linear-gradient(135deg, #475569 0%, #1E293B 55%, #0F172A 100%); box-shadow: 0 10px 18px -8px rgba(15,23,42,.7), inset 0 1px 0 rgba(255,255,255,.2); }
+    .btn-gen-dark .btn-count { background: #FCD116; color: #0F172A; }
+    .btn-gen:hover { filter: brightness(1.06); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn, .btn::before, .btn .gear, .btn .chev { transition: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -186,19 +242,20 @@
 
         <div class="flex items-center gap-2 flex-wrap">
           <button id="toggleApiSettingsBtn"
-            class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-bold transition inline-flex items-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            class="btn btn-ghost px-3.5 py-2.5 text-xs" aria-expanded="false">
+            <svg class="w-4 h-4 gear" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
             </svg>
-            API Settings
+            <span>API Settings</span>
+            <svg class="w-3.5 h-3.5 chev" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
           </button>
           <button id="syncResultsBtn"
-            class="px-4 py-2 rounded-xl bg-pcso-blue hover:bg-pcso-dark text-white text-xs sm:text-sm font-extrabold shadow-sm active:scale-95 transition inline-flex items-center gap-2">
+            class="btn btn-sync px-5 py-2.5 text-xs sm:text-sm">
             <svg id="syncSpinner" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
             </svg>
-            Sync Latest Results
+            <span>Sync Latest Results</span>
           </button>
         </div>
       </div>
@@ -214,11 +271,11 @@
               class="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pcso-blue" />
           </div>
           <button id="resetApiUrlBtn"
-            class="px-3 py-2 rounded-xl bg-white border border-blue-200 text-pcso-blue hover:bg-blue-100 text-xs font-bold transition">
+            class="btn btn-ghost px-3.5 py-2.5 text-xs">
             Reset Default
           </button>
           <button id="saveApiUrlBtn"
-            class="px-4 py-2 rounded-xl bg-pcso-blue hover:bg-pcso-dark text-white text-xs font-bold transition">
+            class="btn btn-sync px-4 py-2.5 text-xs">
             Save Base URL
           </button>
         </div>
@@ -379,7 +436,7 @@
         </div>
 
         <button id="runSimBtn"
-          class="w-full py-3.5 px-4 rounded-xl bg-pcso-blue hover:bg-pcso-dark active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-blue-900/20 flex items-center justify-center gap-2 transition">
+          class="btn btn-sync w-full py-3.5 px-4 text-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 3l14 9-14 9V3z"/>
           </svg>
@@ -431,27 +488,23 @@
     <!-- ================================================================ -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex flex-col gap-3">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">Smart Ticket Generator &amp; Optimizer</h2>
             <p class="text-xs text-slate-500">Picks the combinations that best fit the Monte Carlo results and the Gaussian bell curve (sum, odd/even, low/high) of the selected game.</p>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="genOneBtn"
-              class="px-4 py-2 rounded-xl bg-pcso-yellow hover:bg-pcso-gold text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition">
-              Generate 1
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button id="genOneBtn" class="w-full btn btn-gen btn-gen-yellow px-4 py-2.5 text-xs sm:text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/></svg><span>Generate</span><span class="btn-count">1</span>
             </button>
-            <button id="genFiveBtn"
-              class="px-4 py-2 rounded-xl bg-pcso-red hover:bg-pcso-crimson text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition">
-              Generate 5
+            <button id="genFiveBtn" class="w-full btn btn-gen btn-gen-red px-4 py-2.5 text-xs sm:text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/></svg><span>Generate</span><span class="btn-count">5</span>
             </button>
-            <button id="genTenBtn"
-              class="px-4 py-2 rounded-xl bg-pcso-blue hover:bg-pcso-dark text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition">
-              Generate 10
+            <button id="genTenBtn" class="w-full btn btn-gen btn-gen-blue px-4 py-2.5 text-xs sm:text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/></svg><span>Generate</span><span class="btn-count">10</span>
             </button>
-            <button id="genTwentyBtn"
-              class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition">
-              Generate 20
+            <button id="genTwentyBtn" class="w-full btn btn-gen btn-gen-dark px-4 py-2.5 text-xs sm:text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/></svg><span>Generate</span><span class="btn-count">20</span>
             </button>
           </div>
         </div>
@@ -474,8 +527,9 @@
             <input id="checkerInput" type="text" placeholder="e.g. 08 14 23 31 42 55"
               class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-pcso-blue text-sm font-semibold tracking-wide" />
             <button id="checkComboBtn"
-              class="px-5 py-2.5 rounded-xl bg-pcso-blue hover:bg-pcso-dark text-white font-bold text-sm shadow-sm active:scale-95 transition">
-              Analyze
+              class="btn btn-sync px-5 py-2.5 text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
+              <span>Analyze</span>
             </button>
           </div>
           <div id="checkerFeedback" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-sm">
@@ -540,6 +594,7 @@
     let highlightedCombo = null;
     let histStats = { freq: new Map(), gaps: new Map(), hot: [], cold: [], overdue: [] };
     let savedTickets = JSON.parse(localStorage.getItem(STORAGE_KEYS.saved) || '[]');
+    let openComparisons = new Set(); // ids of saved tickets whose comparison is expanded
     let drawHistory = {};
     let apiMetadata = JSON.parse(localStorage.getItem(STORAGE_KEYS.metadata) || 'null');
     let apiScheduleMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.schedule) || '{}');
@@ -1426,6 +1481,14 @@
     function padNum(n) { return String(n).padStart(2, '0'); }
 
     // Compare one saved ticket with the newest saved draw of the same game
+    function toggleComparison(id) {
+      const wrap = document.getElementById('savedList');
+      const top = wrap.scrollTop;
+      if (openComparisons.has(id)) openComparisons.delete(id); else openComparisons.add(id);
+      renderSavedTickets();
+      wrap.scrollTop = top;
+    }
+
     function compareTicket(t) {
       const latest = (drawHistory[t.game] || [])[0];
       if (!latest) return null;
@@ -1565,9 +1628,12 @@
             <div class="text-[11px] text-slate-500">No ${t.game} draw results saved yet, so nothing to compare.</div></div>`;
         }
         const m = new Set(c.matched);
-        const mineBalls = t.nums.map(v => m.has(v)
-          ? `<span class="inline-flex rounded-full ring-2 ring-emerald-500 ring-offset-1">${renderBall(v, t.max, 'w-7 h-7 text-[11px]', -1)}</span>`
-          : `<span class="inline-flex opacity-35">${renderBall(v, t.max, 'w-7 h-7 text-[11px]', -1)}</span>`).join('');
+        const open = openComparisons.has(t.id);
+        const mineBalls = t.nums.map(v => !open
+          ? renderBall(v, t.max, 'w-7 h-7 text-[11px]', -1)
+          : m.has(v)
+            ? `<span class="inline-flex rounded-full ring-2 ring-emerald-500 ring-offset-1">${renderBall(v, t.max, 'w-7 h-7 text-[11px]', -1)}</span>`
+            : `<span class="inline-flex opacity-35">${renderBall(v, t.max, 'w-7 h-7 text-[11px]', -1)}</span>`).join('');
         const drawBalls = c.latest.numbers.map(v => m.has(v)
           ? `<span class="inline-flex rounded-full ring-2 ring-emerald-500 ring-offset-1">${renderBall(v, t.max, 'w-6 h-6 text-[10px]', -1)}</span>`
           : `<span class="inline-flex rounded-full ring-2 ring-rose-300 ring-offset-1">${renderBall(v, t.max, 'w-6 h-6 text-[10px]', -1)}</span>`).join('');
@@ -1575,29 +1641,32 @@
         const barCls = k >= 4 ? 'bg-emerald-500' : k >= 3 ? 'bg-amber-400' : 'bg-slate-300';
         const label = k === 6 ? 'JACKPOT MATCH!' : `${k} of 6 matched`;
         const list = arr => arr.length ? arr.map(padNum).join(' ') : 'none';
+        const eye = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>';
+        const chev = '<svg class="w-3.5 h-3.5 chev" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>';
+        const toggleBtn = `<button type="button" onclick="toggleComparison(${t.id})" aria-expanded="${open}" class="btn btn-ghost w-full px-3 py-2 text-[11px] ${open ? 'is-open' : ''}">${eye}<span>${open ? 'Hide data comparison' : 'Show data comparison'}</span>${chev}</button>`;
+        const expanded = open ? `
+          <div class="space-y-2 pt-1">
+            <div>
+              <div class="text-[10px] font-bold uppercase text-slate-500 mb-1">Actual draw &middot; ${c.latest.date}${c.latest.jackpot ? ' &middot; jackpot ' + formatJackpot(c.latest.jackpot) : ''}</div>
+              <div class="flex items-center gap-1.5 flex-wrap">${drawBalls}</div>
+            </div>
+            <div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full ${barCls}" style="width:${c.pct}%"></div></div>
+            <div class="text-[11px] text-slate-600 space-y-0.5">
+              <div><span class="font-bold text-emerald-700">Matched:</span> ${list(c.matched)}</div>
+              <div><span class="font-bold text-slate-700">Your numbers not drawn:</span> ${list(c.missed)}</div>
+              <div><span class="font-bold text-rose-700">Drawn but not on your ticket:</span> ${list(c.drawnOnly)}</div>
+              ${c.near.length ? `<div><span class="font-bold text-amber-700">Near misses (off by 1):</span> ${c.near.map(x => padNum(x.mine) + '→' + padNum(x.drawn)).join(', ')}</div>` : ''}
+              ${c.savedAfter ? '<div class="text-[10px] text-slate-400">Saved after this draw, so it was not an entry for it.</div>' : ''}
+            </div>
+            ${renderTicketDetails(t, c)}
+          </div>` : '';
         return `
         <div class="p-2.5 rounded-xl bg-slate-50 border ${k >= 3 ? 'border-emerald-300' : 'border-slate-200'} space-y-2">
           ${header}
-          <div>
-            <div class="text-[10px] font-bold uppercase text-slate-500 mb-1">Your ticket</div>
-            <div class="flex items-center gap-1.5 flex-wrap">${mineBalls}</div>
-          </div>
-          <div>
-            <div class="text-[10px] font-bold uppercase text-slate-500 mb-1">Actual draw &middot; ${c.latest.date}${c.latest.jackpot ? ' &middot; jackpot ' + formatJackpot(c.latest.jackpot) : ''}</div>
-            <div class="flex items-center gap-1.5 flex-wrap">${drawBalls}</div>
-          </div>
-          <div>
-            <div class="flex items-center justify-between text-xs font-extrabold text-slate-900"><span>${label}</span><span>${c.pct}%</span></div>
-            <div class="h-2 rounded-full bg-slate-200 overflow-hidden mt-1"><div class="h-full ${barCls}" style="width:${c.pct}%"></div></div>
-          </div>
-          <div class="text-[11px] text-slate-600 space-y-0.5">
-            <div><span class="font-bold text-emerald-700">Matched:</span> ${list(c.matched)}</div>
-            <div><span class="font-bold text-slate-700">Your numbers not drawn:</span> ${list(c.missed)}</div>
-            <div><span class="font-bold text-rose-700">Drawn but not on your ticket:</span> ${list(c.drawnOnly)}</div>
-            ${c.near.length ? `<div><span class="font-bold text-amber-700">Near misses (off by 1):</span> ${c.near.map(x => padNum(x.mine) + '→' + padNum(x.drawn)).join(', ')}</div>` : ''}
-            ${c.savedAfter ? '<div class="text-[10px] text-slate-400">Saved after this draw, so it was not an entry for it.</div>' : ''}
-          </div>
-          ${renderTicketDetails(t, c)}
+          <div class="flex items-center gap-1.5 flex-wrap">${mineBalls}</div>
+          <div class="flex items-center justify-between text-xs"><span class="font-extrabold text-slate-900">${label}</span><span class="text-slate-500 font-semibold">${c.pct}% &middot; draw ${c.latest.date}</span></div>
+          ${toggleBtn}
+          ${expanded}
         </div>`;
       }).join('');
     }
@@ -1606,7 +1675,10 @@
     // EVENT LISTENERS & INIT
     // =========================================================================
     document.getElementById('toggleApiSettingsBtn').addEventListener('click', () => {
-      document.getElementById('apiSettingsPanel').classList.toggle('hidden');
+      const isOpen = !document.getElementById('apiSettingsPanel').classList.toggle('hidden');
+      const btn = document.getElementById('toggleApiSettingsBtn');
+      btn.setAttribute('aria-expanded', String(isOpen));
+      btn.classList.toggle('is-open', isOpen);
     });
     document.getElementById('saveApiUrlBtn').addEventListener('click', () => {
       const url = document.getElementById('apiUrlInput').value.trim();

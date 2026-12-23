@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PCSO Lotto Analytics &amp; Live Result Checker</title>
+  <meta name="theme-color" content="#0038A8" />
+  <meta name="description" content="Unofficial PCSO lotto results, Monte Carlo simulator and bell-curve ticket generator." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyNTYzRUIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMDIzNkIiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InliIiBjeD0iLjM1IiBjeT0iLjMiIHI9Ii44Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkYzQTMiLz48c3RvcCBvZmZzZXQ9Ii40NSIgc3RvcC1jb2xvcj0iI0ZDRDExNiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0I5OEIwMCIvPjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icmIiIGN4PSIuMzUiIGN5PSIuMyIgcj0iLjgiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGOEE4QSIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiNDRTExMjYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3QTBBMTgiLz48L3JhZGlhbEdyYWRpZW50Pgo8L2RlZnM+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjAwIDAuMDApIHNjYWxlKDEuMCkiPgo8cGF0aCBkPSJNMjggNDI0IEMgMTMwIDQyNCAxNzAgMTEyIDI1NiAxMTIgQyAzNDIgMTEyIDM4MiA0MjQgNDg0IDQyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjIyIiBzdHJva2Utd2lkdGg9IjE2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGVsbGlwc2UgY3g9IjI0OCIgY3k9IjQzMCIgcng9IjExMiIgcnk9IjE1IiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMjgiLz4KPGNpcmNsZSBjeD0iMjQ0IiBjeT0iMjUyIiByPSIxNTgiIGZpbGw9InVybCgjeWIpIi8+CjxlbGxpcHNlIGN4PSIxOTAiIGN5PSIxNjAiIHJ4PSI3MiIgcnk9IjM4IiB0cmFuc2Zvcm09InJvdGF0ZSgtMzAgMTkwIDE2MCkiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii40NSIvPgo8Y2lyY2xlIGN4PSIyNDQiIGN5PSIyNTIiIHI9Ijk4IiBmaWxsPSIjZmZmIi8+CjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE4MC43NyAzMjAuMTcpIHNjYWxlKDAuMDkxNTAgLTAuMDkxNTApIiBmaWxsPSIjMDAyMzZCIiBkPSJNNzE2IC0yMEMxMDY3IC0yMCAxMzEyIDE5MSAxMzEyIDUxMkMxMzEyIDc4NSAxMTMxIDk4NCA4NjAgOTg0QzY5MSA5ODQgNTM3IDkwMiA0ODAgNzY2SDQ3MkM0NzIgMTAwNiA1NDggMTE2NiA3MTggMTE2NkM4MDMgMTE2NiA4NzggMTEyOSA4OTYgMTA0NEgxMjk0QzEyNjkgMTI5OSAxMDQ3IDE1MTAgNzE4IDE1MTBDMzI4IDE1MTAgNzAgMTIxMCA3MCA3MjhDNzAgMTg2IDM2OCAtMjAgNzE2IC0yMFpNNzEyIDI4NkM1OTUgMjg2IDUwNiAzNzUgNTA2IDQ5OEM1MDYgNjIwIDU5NSA3MTAgNzEyIDcxMEM4MzMgNzEwIDkyMCA2MjAgOTIwIDQ5OEM5MjAgMzc1IDgzMyAyODYgNzEyIDI4NloiLz4KPGNpcmNsZSBjeD0iMzkyIiBjeT0iMTMyIiByPSI1NiIgZmlsbD0idXJsKCNyYikiLz4KPGVsbGlwc2UgY3g9IjM3NCIgY3k9IjExMiIgcng9IjIyIiByeT0iMTIiIHRyYW5zZm9ybT0icm90YXRlKC0zMCAzNzQgMTEyKSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjUiLz4KPC9nPgo8L3N2Zz4K" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="PCSO Lotto" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1820,6 +1830,11 @@
           <table class="w-full text-[11px]"><thead><tr class="text-[9px] uppercase tracking-wide text-slate-400"><th class="text-left pb-1">Draw</th><th class="text-right pb-1 px-2">Sum</th><th class="text-right pb-1">Distance</th></tr></thead><tbody>${rows}</tbody></table>
           <div class="text-[11px] text-slate-600 mt-1">Average sum of the last ${last10.length}: <strong>${avg.toFixed(1)}</strong> (theoretical ${theo.mean.toFixed(1)}, σ ${theo.std.toFixed(1)}).</div>
         </div>`;
+    }
+
+    // Let the browser offer "Install app" / "Add to Home screen"
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
     }
 
     // Boot

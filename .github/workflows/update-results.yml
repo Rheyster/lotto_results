@@ -2,10 +2,17 @@ name: Update PCSO results
 
 on:
   schedule:
-    # PCSO draws at 9 PM PHT (13:00 UTC) and posts results afterwards.
-    - cron: '30 14 * * *'   # 10:30 PM PHT
-    - cron: '30 16 * * *'   # 12:30 AM PHT (retry if the site was late)
-    - cron: '0 1 * * *'     # 9:00 AM PHT (final catch-up)
+    # Philippine time. GitHub may still start scheduled runs late.
+    - cron: '0 9 * * *'     # 9:00 AM
+      timezone: 'Asia/Manila'
+    - cron: '0 15 * * *'    # 3:00 PM
+      timezone: 'Asia/Manila'
+    - cron: '30 21 * * *'   # 9:30 PM
+      timezone: 'Asia/Manila'
+    - cron: '0 22 * * *'    # 10:00 PM
+      timezone: 'Asia/Manila'
+    - cron: '30 22 * * *'   # 10:30 PM
+      timezone: 'Asia/Manila'
   workflow_dispatch:
     inputs:
       since:

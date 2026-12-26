@@ -1,8 +1,8 @@
 {
   "version": "v1",
-  "updated_at": "2026-12-25T14:23:32+00:00",
-  "latest_draw_date": "2026-12-25",
-  "rows": 3854,
+  "updated_at": "2026-12-26T13:51:44+00:00",
+  "latest_draw_date": "2026-12-26",
+  "rows": 3856,
   "source": "https://www.pcso.gov.ph/SearchLottoResult.aspx",
   "note": "Unofficial copy scraped from the PCSO website. The PCSO website is the final authority."
 }

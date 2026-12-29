@@ -563,6 +563,11 @@
       </div>
     </section>
 
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+      <h2 class="text-lg font-extrabold text-slate-900">Analytics</h2>
+      <p class="text-xs text-slate-500">These signals steer the generator. They describe past draws and do not raise your chance of winning.</p>
+      <div id="anResult" class="text-xs text-slate-600 overflow-x-auto"></div>
+    </section>
   </main>
 
   <!-- Toast Notification -->
@@ -878,11 +883,11 @@
         if (!silent) showToast(`Results API synced! (${totalLoaded.toLocaleString()} rows loaded)`);
 
         computeHistoricalAnalytics();
-        renderHistorySection(); renderSavedTickets(); renderInsights();
+        renderHistorySection(); renderSavedTickets(); renderInsights(); renderAnalytics();
       } catch (err) {
         badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200';
         badge.textContent = 'Fallback: Cache';
-        statusText.textContent = `Results API API unreachable (${err.message}). Keeping whatever is saved in this browser.`;
+        statusText.textContent = `Results API unreachable (${err.message}). Keeping whatever is saved in this browser.`;
         if (!silent) showToast('API unreachable — keeping localStorage cache.');
       } finally {
         spinner.classList.remove('animate-spin');
@@ -1097,6 +1102,7 @@
           updateKPIs();
           renderOddEvenBars();
           drawBellCurveChart();
+          renderAnalytics();
 
           setTimeout(() => {
             progressWrap.classList.add('hidden');
@@ -1346,7 +1352,9 @@
           const info = analyzeCombo(drawUniqueSorted(activeGame.max, 6));
           if (taken.has(info.nums.join('-'))) continue;
           info.mc = mcFit(info);
-          const w = Math.pow(info.mc.fit, 3);
+          const boost = analytics && analytics.gameId === activeGame.id
+              ? Math.exp(analytics.strength * info.nums.reduce((s, v) => s + analytics.score[v - 1], 0) / 2) : 1;
+            const w = Math.pow(info.mc.fit, 3) * boost;
           pool.push({ info, w });
           total += w;
         }
@@ -1699,7 +1707,7 @@
     document.getElementById('resetApiUrlBtn').addEventListener('click', () => {
       localStorage.setItem(STORAGE_KEYS.apiUrl, DEFAULT_API_BASE_URL);
       document.getElementById('apiUrlInput').value = DEFAULT_API_BASE_URL;
-      showToast('Reset to default Results API API URL.');
+      showToast('Reset to default Results API URL.');
     });
     document.getElementById('syncResultsBtn').addEventListener('click', () => syncLatestResults(false));
     document.getElementById('historySearchInput').addEventListener('input', renderHistorySection);
@@ -1835,6 +1843,84 @@
     // Let the browser offer "Install app" / "Add to Home screen"
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    }
+
+    // Analytics: one combined score per number, used by the generator
+    let analytics = null;
+    function renderAnalytics() {
+      const out = document.getElementById('anResult');
+      const list = drawHistory[activeGame.id] || []; // newest first
+      const n = activeGame.max;
+      analytics = null;
+      if (list.length < 30) { out.textContent = 'Not enough history yet. Sync the latest results first.'; return; }
+      const nums = Array.from({ length: n }, (_, i) => i + 1);
+      const sets = list.map(d => new Set(d.numbers));
+      const freq = nums.map(v => sets.filter(s => s.has(v)).length);
+      // Markov: what followed draws containing each number of the latest draw
+      const markov = nums.map(() => 0);
+      list[0].numbers.forEach(a => {
+        for (let i = 1; i < list.length; i++) if (sets[i].has(a)) list[i - 1].numbers.forEach(b => { if (b <= n) markov[b - 1]++; });
+      });
+      // Regression: slope of each number's appearances over the last 100 draws
+      const recent = sets.slice(0, 100).reverse(), mx = (recent.length - 1) / 2;
+      const sxx = recent.reduce((s, _, x) => s + (x - mx) ** 2, 0);
+      const trend = nums.map(v => recent.reduce((s, set, x) => s + (x - mx) * (set.has(v) ? 1 : 0), 0) / sxx);
+      // Bayesian: uniform prior, updated with the last 50 draws
+      const last = sets.slice(0, 50);
+      const bayes = nums.map(v => (last.filter(s => s.has(v)).length + 6) / (last.length + n));
+      const past = [...sets].reverse(); // oldest first
+      const series = nums.map(v => past.map(s => s.has(v) ? 1 : 0));
+      // Exponential smoothing: newer draws weigh more
+      const smooth = series.map(a => a.reduce((l, x) => 0.05 * x + 0.95 * l, 6 / n));
+      // Poisson: chance of at least one appearance within the current gap
+      const poisson = nums.map((v, i) => {
+        const gap = sets.findIndex(s => s.has(v));
+        return 1 - Math.exp(-(freq[i] / list.length) * ((gap < 0 ? list.length : gap) + 1));
+      });
+      // ARIMA(1,1,0) on counts per block of 10 draws
+      const arima = series.map(a => {
+        const c = [];
+        for (let end = a.length; end >= 10 && c.length < 30; end -= 10) c.unshift(a.slice(end - 10, end).reduce((s, x) => s + x, 0));
+        const d = c.slice(1).map((x, i) => x - c[i]);
+        let top = 0, bot = 0;
+        for (let i = 1; i < d.length; i++) { top += d[i] * d[i - 1]; bot += d[i - 1] ** 2; }
+        return c[c.length - 1] + (bot ? top / bot : 0) * d[d.length - 1];
+      });
+      // Hidden Markov: two hidden states (cold, hot) with fixed settings
+      const base = 6 / n, emit = [base * 0.7, Math.min(0.9, base * 1.3)];
+      const hmm = series.map(a => {
+        let hot = 0.5;
+        a.forEach(x => {
+          const prior = hot * 0.9 + (1 - hot) * 0.1;
+          const lh = x ? emit[1] : 1 - emit[1], lc = x ? emit[0] : 1 - emit[0];
+          hot = prior * lh / (prior * lh + (1 - prior) * lc);
+        });
+        const next = hot * 0.9 + (1 - hot) * 0.1;
+        return next * emit[1] + (1 - next) * emit[0];
+      });
+      // Pattern matching: what followed the 20 past draws most like the latest one
+      const match = nums.map(() => 0);
+      sets.map((s, i) => ({ i, same: list[0].numbers.filter(v => s.has(v)).length }))
+        .slice(1).sort((a, b) => b.same - a.same || a.i - b.i).slice(0, 20)
+        .forEach(m => list[m.i - 1].numbers.forEach(v => { if (v <= n) match[v - 1] += m.same; }));
+      // Chi-square: are the frequencies further from even than luck explains?
+      const e = freq.reduce((a, b) => a + b, 0) / n;
+      const chi = freq.reduce((s, o) => s + (o - e) ** 2 / e, 0) * (n - 1) / (n - 6);
+      const unusual = (chi - (n - 1)) / Math.sqrt(2 * (n - 1)) > 1.645;
+      const z = arr => {
+        const m = arr.reduce((a, b) => a + b, 0) / n;
+        const sd = Math.sqrt(arr.reduce((s, v) => s + (v - m) ** 2, 0) / n) || 1;
+        return arr.map(v => (v - m) / sd);
+      };
+      const signals = [freq, markov, trend, bayes, smooth, poisson, arima, hmm, match].map(z);
+      const score = nums.map((_, i) => signals.reduce((s, a) => s + a[i], 0) / signals.length);
+      analytics = { gameId: activeGame.id, score, strength: unusual ? 1 : 0.5 };
+      const top = [...nums].sort((a, b) => score[b - 1] - score[a - 1]).slice(0, 10);
+      out.innerHTML = `<p class="mb-2">Chi-square ${chi.toFixed(1)}: <strong>${unusual ? 'unusual, worth checking' : 'normal luck'}</strong>. History signals are applied at ${unusual ? 'full' : 'half'} strength.</p>
+        <table class="w-full text-right whitespace-nowrap [&_td]:px-1 [&_th]:px-1"><thead><tr class="font-bold border-b border-slate-200"><th class="text-left">No.</th><th>Freq</th><th>Markov</th><th>Trend</th><th>Bayes</th><th>Smooth</th><th>Poisson</th><th>ARIMA</th><th>HMM</th><th>Match</th><th>Score</th></tr></thead><tbody>${top.map(v => {
+          const i = v - 1;
+          return `<tr class="border-b border-slate-100"><td class="text-left font-bold py-1">${v}</td><td>${freq[i]}</td><td>${markov[i]}</td><td>${trend[i] > 0 ? '▲' : '▼'}</td><td>${(100 * bayes[i]).toFixed(1)}%</td><td>${(100 * smooth[i]).toFixed(1)}%</td><td>${(100 * poisson[i]).toFixed(0)}%</td><td>${arima[i].toFixed(1)}</td><td>${(100 * hmm[i]).toFixed(1)}%</td><td>${match[i]}</td><td>${score[i].toFixed(2)}</td></tr>`;
+        }).join('')}</tbody></table>`;
     }
 
     // Boot
